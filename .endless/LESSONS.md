@@ -136,3 +136,7 @@ While drafting go-cliutil's help-config option (E-2654, 2026-11-19), I named the
 ### [2026-11-19] Research and brainstorm tasks get a brief, not a planning stage
 While designing a 'plan' task type for Endless with Mike (2026-11-19, in go-cliutil session E-2654), I proposed that research and brainstorm tasks first go through a planning session whose output is a brief, and that the plan handoff document have a rule to stop that session from doing the brainstorm. Mike called this 'too much process theatre'. He knows a task is research or brainstorm when he files it, and those tasks are given a brief, not planned. The plan type is only for tasks that will become do types (todo, bugfix, docs). Mike made this point about the plan-type design; whether it applies to other process proposals is my inference.
 - **Project**: go-cliutil
+
+### [2026-11-19] Say 'filed', not 'spawned', for tasks a session creates
+While wrapping up the E-2541 help brainstorm, I told Mike its synthesis 'spawned' four follow-up tasks. Mike corrected me: I FILED them. In Endless, 'spawn' means starting a session on a task (endless task spawn), so saying 'spawned' for a newly added task suggests sessions are already running on it. Use 'filed' for tasks created with endless task add.
+- **Project**: go-cliutil
