@@ -1,0 +1,1 @@
+The E-2541 brainstorm settled what go-cliutil's help system should be. Its outcome, built on E-2654 section 5, is the requirements input. The core has to be complete enough that the later add-ons (pager, search, tree, completion, man, Markdown, JSON, did-you-mean) need no breaking change.
