@@ -1,0 +1,1 @@
+The command's shape, extension model and failure-time prompting need discussion with Mike, and they depend on what go-cfgstore can detect and repair.
