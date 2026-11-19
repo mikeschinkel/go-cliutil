@@ -132,3 +132,7 @@ While handing Mike the gh commands for E-2648's v0.6.0 release (checking test.ym
 ### [2026-11-19] Name one-method getter interfaces XGetter, not XProvider
 While drafting go-cliutil's help-config option (E-2654, 2026-11-19), I named the interface an app config satisfies to hand over its help settings HelpSettingsProvider. Mike called that Java-esque and asked for HelpSettingsGetter as more Gopher style. His packages already follow this pattern: go-dt FilepathGetter { Filepath() Filepath } and go-rfc9457 ContentGetter { Content() any }. The interface is named XGetter and its method is X(), without a Get prefix, per Effective Go. Mike's remark was about this one interface; applying it to every single-method getter interface in his Go code is my inference.
 - **Project**: go-cliutil
+
+### [2026-11-19] Research and brainstorm tasks get a brief, not a planning stage
+While designing a 'plan' task type for Endless with Mike (2026-11-19, in go-cliutil session E-2654), I proposed that research and brainstorm tasks first go through a planning session whose output is a brief, and that the plan handoff document have a rule to stop that session from doing the brainstorm. Mike called this 'too much process theatre'. He knows a task is research or brainstorm when he files it, and those tasks are given a brief, not planned. The plan type is only for tasks that will become do types (todo, bugfix, docs). Mike made this point about the plan-type design; whether it applies to other process proposals is my inference.
+- **Project**: go-cliutil
