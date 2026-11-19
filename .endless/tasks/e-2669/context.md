@@ -1,0 +1,1 @@
+exit_codes.go uses 1 for parse errors and 2 for config load errors. In the E-2541 brainstorm on 2026-11-19, Mike chose 2 for usage errors to match the Go flag package, clap and POSIX tools. Agent friendliness motivates the app-level mapping: Claude Code hooks, which Endless uses, treat 2 as a blocking error.
