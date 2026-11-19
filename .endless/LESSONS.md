@@ -128,3 +128,7 @@ While planning go-cliutil E-2648's v0.6.0 release, I wrote a plan item saying th
 ### [2026-11-19] Clear token env vars in gh commands handed to Mike
 While handing Mike the gh commands for E-2648's v0.6.0 release (checking test.yml, running release.yml), he said he needs to clear the environment to run them: a token variable in his shell overrides his gh login. When giving Mike a gh command to run, prefix it with env -u GH_TOKEN -u GITHUB_TOKEN rather than env -i, which would also drop PATH and HOME.
 - **Project**: go-cliutil
+
+### [2026-11-19] Name one-method getter interfaces XGetter, not XProvider
+While drafting go-cliutil's help-config option (E-2654, 2026-11-19), I named the interface an app config satisfies to hand over its help settings HelpSettingsProvider. Mike called that Java-esque and asked for HelpSettingsGetter as more Gopher style. His packages already follow this pattern: go-dt FilepathGetter { Filepath() Filepath } and go-rfc9457 ContentGetter { Content() any }. The interface is named XGetter and its method is X(), without a Get prefix, per Effective Go. Mike's remark was about this one interface; applying it to every single-method getter interface in his Go code is my inference.
+- **Project**: go-cliutil
