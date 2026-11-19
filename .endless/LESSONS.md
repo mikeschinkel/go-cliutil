@@ -124,3 +124,7 @@ In go-cliutil E-2648's planning I kept FlagsOnlyMode because the gru project use
 ### [2026-11-18] Name who runs a release workflow
 While planning go-cliutil E-2648's v0.6.0 release, I wrote a plan item saying the repo's Release workflow tags the version. Mike corrected it: a workflow is not an actor, so only he or the session can run it. For this release he prefers that the session give him the gh command that checks test.yml succeeded, then the gh command that runs release.yml, with backticks around code in the release description.
 - **Project**: go-cliutil
+
+### [2026-11-19] Clear token env vars in gh commands handed to Mike
+While handing Mike the gh commands for E-2648's v0.6.0 release (checking test.yml, running release.yml), he said he needs to clear the environment to run them: a token variable in his shell overrides his gh login. When giving Mike a gh command to run, prefix it with env -u GH_TOKEN -u GITHUB_TOKEN rather than env -i, which would also drop PATH and HOME.
+- **Project**: go-cliutil
