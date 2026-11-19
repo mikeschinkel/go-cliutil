@@ -324,11 +324,68 @@ The dividing line between config and themes:
 When the same setting is set in several places, the first one found wins:
 1. A command-line flag (`--color`, `--no-pager`, `--help-theme`).
 2. An env var (`SHIPIT_HELP_THEME`, `NO_COLOR`, `FORCE_COLOR`, `COLUMNS`, `SHIPIT_PAGER`, `PAGER`).
-3. The user's config file (a `help` key in the app's go-cfgstore config).
-4. The app's `HelpConfig`.
-5. go-cliutil's built-in defaults.
+3. The `help` property in the project's config, `./.shipit/config.json`.
+4. The `help` property in the user's config, `$XDG_CONFIG_HOME/shipit/config.json`.
+5. The app's `HelpConfig`, set in code.
+6. go-cliutil's built-in defaults.
 
 The app chooses which settings users may override (`UserPrefs.Allow`). Theme, color, width, pager and level are open to users by default.
+
+#### 5.1.1 Where help settings and themes live (Mike, 2026-11-19)
+
+**Help settings are a property of the app's own config file**, not a separate file. Each `HelpConfig` setting a user may change maps to a JSON property under `help`. go-cfgstore layers project config over user config, and the `help` property takes part in that layering like any other key:
+
+```json
+{
+  "profile": "work",
+  "help": {
+    "theme": "solarized",
+    "color": "auto",
+    "width": 100,
+    "pager": { "mode": "auto", "command": "less -FIRX" },
+    "levels": { "shortFlag": "brief" },
+    "values": { "defaults": "always", "env": true, "configKey": true },
+    "globalFlags": { "subcommands": "topic" },
+    "errors": { "usageOnError": "short" },
+    "accessible": false
+  }
+}
+```
+
+- **Allowed keys.** A key the app has not opened up in `UserPrefs.Allow` is ignored with a warning, and so is an unknown key. `help --config` prints the settings in effect and says where each one came from (default, app, user file, project file, env or flag).
+- **Directory.** go-cfgstore puts the user's config at `$XDG_CONFIG_HOME/<slug>/` (default `$HOME/.config/<slug>/`, with no leading dot) and the project's at `./.<slug>/`. The message that asked for this section wrote `$HOME/.config/.<appname>/`. This section follows go-cfgstore, because a different path would split one app's files across two directories.
+- **Dependency direction.** go-cfgstore imports go-cliutil (`cliutil_config.go`), so go-cliutil cannot import go-cfgstore. go-cliutil therefore exports a plain `HelpSettings` struct with JSON tags. The app embeds it in its own config type (`Help cliutil.HelpSettings `json:"help"``). Once go-cfgstore has loaded and merged the config, go-cliutil reads the settings through a small interface, `HelpSettingsProvider`, that the config type satisfies.
+
+**Themes are separate files**, one theme per file, named after the theme:
+
+```
+$HOME/.config/shipit/
+├── config.json             ← has the "help" property
+├── themes/
+│   └── solarized.json      ← user theme "solarized"
+└── templates/
+    └── command.gotmpl      ← user override of the "command" template
+./.shipit/themes/team.json  ← optional project theme, shared through the repo
+```
+
+Theme lookup follows the same order as templates:
+1. the project's `./.<slug>/themes/`;
+2. the user's `<config dir>/<slug>/themes/`;
+3. the app's embedded themes;
+4. go-cliutil's built-in themes.
+
+Templates move to a matching `templates/` directory beside `themes/`.
+
+**Themes are JSON.** JSON comes out ahead here, not just as the tie-break:
+- `encoding/json` (v2 under Go 1.27) is in the standard library. TOML or YAML would add a third-party dependency to go-cliutil, and every app inherits that dependency.
+- App config is already JSON, so a user edits one format for both.
+- JSON's weakness is that it has no comments, and a user learning from a theme file wants them. Three things make up for that:
+  - every theme carries a `$schema` URL, which gives editors completion and hover docs for each role;
+  - `help --export-theme NAME` writes a built-in theme out as a commented starting point, using `"//"` keys that the loader ignores;
+  - `help themes` documents every role.
+- Against the alternatives:
+  - TOML would read better for the flat role tables and does allow comments, but needs a dependency.
+  - YAML needs a dependency, is sensitive to indentation, and coerces some values (`no` becomes `false`). Those are poor traits for a file meant to be hand-edited.
 
 ### 5.2 Registration data (additions to `CmdBase`, `FlagDef` and `ArgDef`)
 
@@ -519,7 +576,7 @@ Topics: TopicConfig{
 ```go
 Templates: TemplateConfig{
 	App:        appTemplatesFS, // app templates; each one overrides a built-in of the same name
-	UserDir:    "",             // default: <user config dir>/<app>/help/templates; "-" disables
+	UserDir:    "",             // default: <config dir>/<slug>/templates, then ./.<slug>/templates; "-" disables
 	UserOverride: true,         // whether files in UserDir win over the app's
 	Export:     true,           // `help --export-templates DIR` writes every template in effect
 	Text:       map[Hook]string{BeforeAll: "", Before: "", After: "", AfterAll: ""}, // commander addHelpText
@@ -541,7 +598,7 @@ Overrides on a command apply to its whole subtree, as cobra's do. `help --templa
 Theme: ThemeConfig{
 	Default:   "classic",
 	App:       appThemesFS,     // app themes
-	UserDir:   "",              // default: <user config dir>/<app>/help/themes
+	UserDir:   "",              // default: <config dir>/<slug>/themes, then ./.<slug>/themes (5.1.1)
 	Color:     ColorAuto,       // Auto (TTY and not NO_COLOR) | Always | Never; FORCE_COLOR wins over Auto
 	Mode:      ModeAuto,        // Auto | Light | Dark, chooses a theme's light or dark palette
 	Downgrade: true,            // truecolor → 256 → 16 → none, to fit the terminal
@@ -641,16 +698,21 @@ Accessible: AccessibleConfig{
 
 ### 5.4 Themes
 
-A theme is a file, JSON for go-cfgstore, with three kinds of entries:
+A theme is its own JSON file (see 5.1.1 for where theme files live). It has three kinds of entries:
 - **roles**, which are colors and emphasis;
 - **glyphs**;
 - **text style**, such as heading case and the format of each marker.
 
-`light` and `dark` blocks are optional. The roles are a superset of fang's 16 and clap's `Styles`:
+**Naming and inheritance:**
+- The theme's name is its file name, so the file has no `name` field that could disagree with it.
+- `extends` names a parent theme, so a user theme can override just a few roles. A theme without `extends` inherits from `plain`.
+- `light` and `dark` blocks are optional.
+
+The roles are a superset of fang's 16 and clap's `Styles`. This is the built-in `classic.json`:
 
 ```json
 {
-  "name": "classic",
+  "$schema": "https://go-cliutil.example/schema/help-theme.v1.json",
   "summary": "UPPERCASE: headings, color on a TTY",
   "text": {
     "headingCase": "upper", "headingColon": true,
@@ -674,6 +736,17 @@ A theme is a file, JSON for go-cfgstore, with three kinds of entries:
 }
 ```
 
+**A user theme, `themes/solarized.json`.** It changes only what differs from its parent:
+
+```json
+{
+  "$schema": "https://go-cliutil.example/schema/help-theme.v1.json",
+  "extends": "modern",
+  "summary": "modern, in Solarized colors",
+  "roles": { "heading": "#268bd2 bold", "flag": "#859900", "placeholder": "#b58900" }
+}
+```
+
 **Built-in themes:**
 - `classic`: today's go-cliutil look.
 - `modern`: bold UPPERCASE headings with no colon, the gh and fang look.
@@ -686,8 +759,9 @@ A theme is a file, JSON for go-cfgstore, with three kinds of entries:
 **Selecting a theme:**
 - for the whole run: `--help-theme NAME`;
 - per user, with an env var: `SHIPIT_HELP_THEME`;
-- per user, in config: `shipit config set help.theme NAME`;
-- to preview one: `shipit help deploy --help-theme modern`.
+- per user or per project, in config: `"help": {"theme": "NAME"}`, or `shipit config set help.theme NAME`;
+- to preview one: `shipit help deploy --help-theme modern`;
+- to start a new theme from a built-in one: `shipit help --export-theme modern`, which writes `themes/modern.json` with `"//"` comments.
 
 ### 5.5 The templates
 
@@ -1164,7 +1238,8 @@ HELP THEMES (current: classic)
    compact          Title-case headings, tight spacing
    plain            No color or emphasis; screen-reader friendly
    high-contrast    Bold and underline only, no hue
-   solarized        (user) <user config dir>/shipit/help/themes/solarized.json
+   solarized        (user, extends modern) themes/solarized.json
+   team             (project, extends classic) .shipit/themes/team.json
 
 Preview: shipit help deploy --help-theme modern
 Set:     shipit config set help.theme modern
