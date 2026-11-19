@@ -353,8 +353,8 @@ The app chooses which settings users may override (`UserPrefs.Allow`). Theme, co
 ```
 
 - **Allowed keys.** A key the app has not opened up in `UserPrefs.Allow` is ignored with a warning, and so is an unknown key. `help --config` prints the settings in effect and says where each one came from (default, app, user file, project file, env or flag).
-- **Directory.** go-cfgstore puts the user's config at `$XDG_CONFIG_HOME/<slug>/` (default `$HOME/.config/<slug>/`, with no leading dot) and the project's at `./.<slug>/`. The message that asked for this section wrote `$HOME/.config/.<appname>/`. This section follows go-cfgstore, because a different path would split one app's files across two directories.
-- **Dependency direction.** go-cfgstore imports go-cliutil (`cliutil_config.go`), so go-cliutil cannot import go-cfgstore. go-cliutil therefore exports a plain `HelpSettings` struct with JSON tags. The app embeds it in its own config type (`Help cliutil.HelpSettings `json:"help"``). Once go-cfgstore has loaded and merged the config, go-cliutil reads the settings through a small interface, `HelpSettingsProvider`, that the config type satisfies.
+- **Directory.** go-cfgstore puts the user's config at `$XDG_CONFIG_HOME/<slug>/` (default `$HOME/.config/<slug>/`, with no leading dot) and the project's at `./.<slug>/`. Mike confirmed this layout on 2026-11-19. The leading dot belongs only to the per-project directory.
+- **Dependency direction (Mike agreed, 2026-11-19).** go-cfgstore imports go-cliutil (`cliutil_config.go`), so go-cliutil cannot import go-cfgstore. go-cliutil therefore exports a plain `HelpSettings` struct with JSON tags. The app embeds it in its own config type (`Help cliutil.HelpSettings `json:"help"``). Once go-cfgstore has loaded and merged the config, go-cliutil reads the settings through a small interface, `HelpSettingsProvider`, that the config type satisfies.
 
 **Themes are separate files**, one theme per file, named after the theme:
 
