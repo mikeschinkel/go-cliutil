@@ -102,5 +102,5 @@ Section 5's JSON theme format survives as the style part of a theme's manifest.
 - **A brainstorm on agent mode for go-cliutil.**
 - **Commands declare what they need from config**, so help, version and doctor run when config is broken.
 - **Usage errors move to exit code 2**, plus an app-level exit-code table.
-- **The add-ons in section 4** get their own tasks once the core's plan settles.
-- **Decisions proposed for Mike's review:** themes are template sets with child-theme inheritance; usage errors exit with code 2.
+- **The add-ons in section 4** each get their own task after the core lands. This is post-land item P1 on E-2666.
+- **Decisions (accepted):** ED-1675, themes are template sets with child-theme inheritance; ED-1676, usage errors exit with code 2.
