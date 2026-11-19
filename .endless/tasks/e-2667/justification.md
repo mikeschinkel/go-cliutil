@@ -1,0 +1,1 @@
+Mike split agent mode out of the help brainstorm because it covers all output, not just help, and has to work for several agents, so it needs its own requirements discussion.
