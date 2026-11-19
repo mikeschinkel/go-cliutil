@@ -1,0 +1,1 @@
+CmdRunner calls the app's ConfigFunc before every command, help included, so 'myapp help' fails when the config file is corrupt (found in E-2648). The E-2541 brainstorm decided help loads config best effort and falls back to the classic theme with a warning; the root cause is that config loading is a precondition for every command.
