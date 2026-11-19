@@ -10,3 +10,5 @@ Mike stated these starting requirements on 2026-11-18 while planning the go-cliu
 - Themes might later extend to how other output is displayed, but that is outside help's scope.
 
 Today each app writes its own help command, and go-cliutil supplies only ShowMainHelp, ShowCmdHelp and two embedded templates. ROADMAP item 3 (flag-specific help functions) is also in scope.
+
+Found while building E-2648 (2026-11-18), added at Mike's direction on 2026-11-19: CmdRunner calls the app's ConfigFunc before every command, help included. When an app's config file is broken, `myapp help` fails with the config error, so a user cannot get help to fix the config. The brainstorm decides how help dispatch avoids this, for example by skipping ConfigFunc for help or by letting help run when config fails.
