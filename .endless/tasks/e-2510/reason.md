@@ -1,0 +1,1 @@
+go-cliutil v0.6.0 is already tagged on origin/main with every module requiring published versions and no replace outside test/ and examples/; it builds, vets and passes its tests with GOWORK=off, so there is nothing left to prepare.
