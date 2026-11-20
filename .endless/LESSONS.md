@@ -140,3 +140,7 @@ While designing a 'plan' task type for Endless with Mike (2026-11-19, in go-cliu
 ### [2026-11-19] Say 'filed', not 'spawned', for tasks a session creates
 While wrapping up the E-2541 help brainstorm, I told Mike its synthesis 'spawned' four follow-up tasks. Mike corrected me: I FILED them. In Endless, 'spawn' means starting a session on a task (endless task spawn), so saying 'spawned' for a newly added task suggests sessions are already running on it. Use 'filed' for tasks created with endless task add.
 - **Project**: go-cliutil
+
+### [2026-11-20] A brainstorm plan is advisory and says so
+Mike reviewed E-2616, a brainstorm whose plan read as a prescriptive design: nine questions each closed with a recommendation and a 'Decided without asking' list. He said the needs-plan prompting had led sessions to over-specify brainstorms, and asked that the plan state that everything in it is advisory and open to reconsideration, and that the task's point is to brainstorm with him, not to start answering the questions. Why: a brainstorm exists to think the problem through together; a recommendation is one session's first lean, not a decision, and a list headed 'Decided' reads as settled when nothing is settled until Mike says so. How to apply: when writing or revising a brainstorm plan, open it with a note that the questions, options, pros and cons, recommendations and assumptions are all starting points for discussion, and head any pre-settled items as working assumptions that may be reopened rather than as decisions.
+- **Project**: go-cliutil
