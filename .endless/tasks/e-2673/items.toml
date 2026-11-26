@@ -47,7 +47,7 @@ verify = "a test in test/"
 [[item]]
 id = "P8"
 kind = "deliverable"
-statement = "go-cliutil's test/go.mod requires the go-testutil tag that gives BufferedWriter the four methods, and go test ./... in test/ passes"
+statement = "go-cliutil's test/go.mod requires go-testutil v0.4.0 (E-2674's tag, which gives BufferedWriter the four methods), test/buffered_writer_test.go uses WithVerbosity and WithQuiet in place of the removed SetVerbosity and SetQuiet, and go test ./... in test/ passes"
 verify = "go test ./... in test/"
 
 [[item]]
