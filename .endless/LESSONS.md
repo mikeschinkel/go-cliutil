@@ -148,3 +148,7 @@ Mike reviewed E-2616, a brainstorm whose plan read as a prescriptive design: nin
 ### [2026-11-26] Do not file decisions that restate code signatures
 In go-cliutil E-2544 I filed ED-1666 (HandleArgs fields), ED-1668 (typed Default* fields), ED-1669 (Options embeds GlobalOptions) and ED-1672 (cliutiltest location). Mike: they seem to just document code signatures, not architecture, and he asked what ED-1672 would guard against if it did not exist. Once the code exists, a statement naming types, fields or packages is documentation: put it in doc comments and the brainstorm outcome. File a decision only for a choice that would bind future work and that a later session could plausibly undo without it.
 - **Project**: go-cliutil
+
+### [2026-11-28] Commit a task's release.sh before its first land
+In E-2673 (go-cliutil v0.7.0) I wrote and committed release.sh on the task branch after the task had landed and its post-land item (the tag) was still open. The release worked, but the commit stayed off main, task unsettled flagged it, and getting it onto main meant reopening the assumed task: revisit, underway, reconcile, unverified, user verify, land again. When a task has a post-land release item, write release.sh before the first land so it lands with the code, or ask the user up front whether it should live on main at all.
+- **Project**: go-cliutil
