@@ -56,3 +56,8 @@ kind = "deliverable"
 statement = "go-cliutil has a pushed v0.7.0 tag on the landed commit"
 verify = "git ls-remote --tags origin v0.7.0"
 post_land = true
+
+[[item]]
+id = "P10"
+kind = "deliverable"
+statement = "The run's Writer takes --verbosity 0 as NoVerbosity: newRunWriter no longer clamps it to 1, and the README says Printf prints nothing at 0"
