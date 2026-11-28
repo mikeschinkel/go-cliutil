@@ -46,6 +46,25 @@ func (wl WriterLogger) V3() WriterLogger {
 	return *wl.v3
 }
 
+// WithQuiet returns a WriterLogger whose Writer has the quiet setting
+// changed and which keeps wl's Logger, leaving wl unchanged.
+func (wl WriterLogger) WithQuiet(quiet bool) WriterLogger {
+	return WriterLogger{
+		Writer: wl.Writer.WithQuiet(quiet),
+		Logger: wl.Logger,
+	}
+}
+
+// WithVerbosity returns a WriterLogger whose Writer has the verbosity changed
+// and which keeps wl's Logger, leaving wl unchanged. It panics when v is
+// outside 0 to 3.
+func (wl WriterLogger) WithVerbosity(v Verbosity) WriterLogger {
+	return WriterLogger{
+		Writer: wl.Writer.WithVerbosity(v),
+		Logger: wl.Logger,
+	}
+}
+
 func (wl WriterLogger) ErrorError(msg string, args ...any) (err error) {
 	var ok bool
 	wl.Error(msg, args...)

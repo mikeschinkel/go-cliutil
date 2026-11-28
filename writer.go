@@ -19,17 +19,37 @@ type Writer interface {
 	V3() Writer
 	Writer() io.Writer
 	ErrWriter() io.Writer
+
+	// Quiet reports whether Printf output is suppressed.
+	Quiet() bool
+
+	// Verbosity reports the verbosity level Printf output is filtered by.
+	Verbosity() Verbosity
+
+	// WithQuiet returns a Writer over the same streams with the quiet setting
+	// changed, leaving the receiver unchanged.
+	WithQuiet(quiet bool) Writer
+
+	// WithVerbosity returns a Writer over the same streams with the verbosity
+	// changed, leaving the receiver unchanged. It accepts 0 (NoVerbosity,
+	// where Printf writes nothing) to 3, and panics outside that range.
+	WithVerbosity(v Verbosity) Writer
 }
 
 var _ Writer = (*cliWriter)(nil)
 
-// outputWriter writes to stdout/doterr for normal CLI usage
+// cliWriter writes to a dt.StdIO for normal CLI usage. The Writers V2(), V3()
+// and Loud() return are cached, each with its own copy of the settings, which
+// is why settings change only through WithQuiet and WithVerbosity, never in
+// place.
 type cliWriter struct {
 	io        dt.StdIO
 	writer    io.Writer
 	errWriter io.Writer
 	quiet     bool
-	loud      Writer
+	// loud makes Printf ignore quiet; Loud() sets it.
+	loud      bool
+	loudW     Writer
 	v2        Writer
 	v3        Writer
 	useLevel  int
@@ -44,84 +64,110 @@ func (w *cliWriter) ErrWriter() io.Writer {
 	return w.errWriter
 }
 
-func (w *cliWriter) V2() Writer {
-	if w.v2 != nil {
-		goto end
-	}
-	w.v2 = &cliWriter{
+func (w *cliWriter) Quiet() bool {
+	return w.quiet
+}
+
+func (w *cliWriter) Verbosity() Verbosity {
+	return w.verbosity
+}
+
+func (w *cliWriter) WithQuiet(quiet bool) Writer {
+	cw := w.derive(w.useLevel)
+	cw.quiet = quiet
+	return cw
+}
+
+func (w *cliWriter) WithVerbosity(v Verbosity) Writer {
+	mustBeValidVerbosity(v)
+	cw := w.derive(w.useLevel)
+	cw.verbosity = v
+	return cw
+}
+
+// derive returns a new cliWriter over w's streams with w's settings, the
+// given use level and empty V2/V3/Loud caches.
+func (w *cliWriter) derive(useLevel int) *cliWriter {
+	return &cliWriter{
 		io:        w.io,
 		writer:    w.io.Output(),
 		errWriter: w.io.ErrOut(),
+		quiet:     w.quiet,
+		loud:      w.loud,
 		verbosity: w.verbosity,
-		useLevel:  2,
+		useLevel:  useLevel,
 	}
-end:
+}
+
+func (w *cliWriter) V2() Writer {
+	if w.v2 == nil {
+		w.v2 = w.derive(2)
+	}
 	return w.v2
 }
 
 func (w *cliWriter) V3() Writer {
-	if w.v3 != nil {
-		goto end
+	if w.v3 == nil {
+		w.v3 = w.derive(3)
 	}
-	w.v3 = &cliWriter{
-		io:        w.io,
-		writer:    w.io.Output(),
-		errWriter: w.io.ErrOut(),
-		verbosity: w.verbosity,
-		useLevel:  3,
-	}
-end:
 	return w.v3
 }
 
+// Loud returns a Writer whose Printf prints whatever its quiet setting and
+// verbosity.
 func (w *cliWriter) Loud() Writer {
-	if w.loud != nil {
+	var cw *cliWriter
+	if w.loudW != nil {
 		goto end
 	}
-	w.loud = &cliWriter{
-		io:        w.io,
-		writer:    w.io.Output(),
-		errWriter: w.io.ErrOut(),
-		quiet:     false,
-	}
+	cw = w.derive(0)
+	cw.loud = true
+	w.loudW = cw
 end:
-	return w.loud
+	return w.loudW
 }
 
 // WriterArgs configures the Writer NewWriter returns.
 type WriterArgs struct {
 	// IO supplies the streams the Writer and every Writer it derives (V2, V3,
 	// Loud) write to. Nil means the process streams, dt.NewDefaultStdIO().
-	IO        dt.StdIO
-	Quiet     bool
+	IO    dt.StdIO
+	Quiet bool
+	// Verbosity is 0 (NoVerbosity, where Printf writes nothing) to 3.
 	Verbosity Verbosity
 }
 
-// NewWriter creates a console writer writer
+// NewWriter creates a console writer. It panics when args.Verbosity is
+// outside 0 to 3.
 //
 //goland:noinspection GoUnusedExportedFunction
 func NewWriter(args *WriterArgs) Writer {
 	if args == nil {
-		args = &WriterArgs{Verbosity: 1}
+		args = &WriterArgs{Verbosity: LowVerbosity}
 	}
 	if args.IO == nil {
 		args.IO = dt.NewDefaultStdIO()
 	}
-	if args.Verbosity < 1 || 3 < args.Verbosity {
-		panic(fmt.Sprintf("Invalid verbosity for cliutil.Writer.SetVerbosity(); must be between 1-3; got %d", args.Verbosity))
-	}
+	mustBeValidVerbosity(args.Verbosity)
 	return &cliWriter{
 		io:        args.IO,
 		writer:    args.IO.Output(),
 		errWriter: args.IO.ErrOut(),
 		quiet:     args.Quiet,
 		verbosity: args.Verbosity,
+		useLevel:  1,
+	}
+}
+
+func mustBeValidVerbosity(v Verbosity) {
+	if v < NoVerbosity || HighVerbosity < v {
+		panic(fmt.Sprintf("Invalid verbosity for cliutil.Writer; must be between 0-3; got %d", v))
 	}
 }
 
 // Printf writes formatted writer to stdout
 func (w *cliWriter) Printf(format string, args ...any) {
-	if w.quiet {
+	if w.quiet && !w.loud {
 		goto end
 	}
 	if int(w.verbosity) < w.useLevel {

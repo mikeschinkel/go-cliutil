@@ -164,7 +164,7 @@ func (o *GlobalOptions) builtinDefs() []FlagDef {
 			Name:           VerbosityFlagName,
 			Shortcut:       'v',
 			DefaultInt:     DefaultVerbosity,
-			Usage:          "Verbosity of most command line output (1 to 3, default 1)",
+			Usage:          "Verbosity of most command line output (0 to 3, default 1)",
 			Int:            &o.verbosity,
 			ValidationFunc: validateVerbosity,
 		},

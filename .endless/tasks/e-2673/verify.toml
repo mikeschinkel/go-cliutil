@@ -1,0 +1,63 @@
+# Verification suite for E-2673 — Quiet/Verbosity getters and With methods on
+# cliutil.Writer. DO NOT EDIT unless you ARE E-2673. See .endless/tasks/CLAUDE.md.
+
+schema = 1
+task   = "E-2673"
+
+# --- Fail fast: the test module (P2-P5, P7, P8, verbosity-0 run) ------------
+[[check]]
+name   = "test module tests"
+runner = "gotest"
+dir    = "test"
+paths  = ["./..."]
+
+# --- P1: the root module builds with the widened interface ------------------
+[[check]]
+name = "root module builds and vets with GOWORK=off"
+sh   = "GOWORK=off go build ./... && GOWORK=off go vet ./..."
+
+[[check]]
+name   = "cliutil.Writer declares the four methods"
+sh     = "grep -cE '^\\s+(Quiet\\(\\) bool|Verbosity\\(\\) Verbosity|WithQuiet\\(quiet bool\\) Writer|WithVerbosity\\(v Verbosity\\) Writer)$' writer.go"
+equals = "4"
+
+# --- P6: --verbosity usage text ----------------------------------------------
+[[check]]
+name   = "the --verbosity usage text reads 0 to 3, default 1"
+sh     = "grep -c '(0 to 3, default 1)' global_options.go"
+equals = "1"
+
+# --- Grown: the run's Writer no longer clamps verbosity 0 to 1 ---------------
+[[check]]
+name   = "newRunWriter passes the run's verbosity through unclamped"
+sh     = "grep -c 'Verbosity: runVerbosity(opts),' cmd_runner.go"
+equals = "1"
+
+# --- P8: go-testutil v0.4.0, no Set* calls left, GOWORK=off -----------------
+[[check]]
+name   = "test/go.mod requires go-testutil v0.4.0"
+sh     = "grep -c 'github.com/mikeschinkel/go-testutil v0.4.0$' test/go.mod"
+equals = "1"
+
+[[check]]
+name   = "no test calls the removed SetVerbosity or SetQuiet"
+sh     = "grep -nE 'Set(Verbosity|Quiet)\\(' test/buffered_writer_test.go || true"
+equals = ""
+
+[[check]]
+name = "test module passes with GOWORK=off and is tidy"
+sh   = "cd test && GOWORK=off go test -count=1 ./... && GOWORK=off go mod tidy -diff"
+
+# --- Baseline: lint and format -----------------------------------------------
+[[check]]
+name = "golangci-lint v2.15.0 is clean in the root module"
+sh   = "GOWORK=off go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./... --timeout=5m"
+
+[[check]]
+name = "golangci-lint v2.15.0 is clean in the test module"
+sh   = "cd test && GOWORK=off go run github.com/golangci/golangci-lint/v2/cmd/golangci-lint@v2.15.0 run ./... --timeout=5m"
+
+[[check]]
+name   = "gofmt reports no unformatted files"
+sh     = "gofmt -l . | grep -v '/\\.endless/' || true"
+equals = ""

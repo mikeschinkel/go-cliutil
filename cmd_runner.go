@@ -323,7 +323,7 @@ func (cr *CmdRunner) newRunWriter(opts Options) Writer {
 	return NewWriter(&WriterArgs{
 		IO:        cr.Args.IO,
 		Quiet:     runQuiet(opts),
-		Verbosity: max(runVerbosity(opts), LowVerbosity),
+		Verbosity: runVerbosity(opts),
 	})
 }
 

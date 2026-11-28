@@ -48,7 +48,7 @@ func TestBufferedWriter_Interface(t *testing.T) {
 
 func TestBufferedWriter_VerbosityLevels(t *testing.T) {
 	writer := testutil.NewBufferedWriter()
-	writer.SetVerbosity(2)
+	writer = writer.WithVerbosity(2).(*testutil.BufferedWriter)
 
 	// Level 1 should work (verbosity 2 >= useLevel 1)
 	writer.Printf("Level 1 message")
@@ -77,7 +77,7 @@ func TestBufferedWriter_VerbosityLevels(t *testing.T) {
 
 func TestBufferedWriter_QuietMode(t *testing.T) {
 	writer := testutil.NewBufferedWriter()
-	writer.SetQuiet(true)
+	writer = writer.WithQuiet(true).(*testutil.BufferedWriter)
 
 	// Printf should be suppressed in quiet mode
 	writer.Printf("Should not appear")

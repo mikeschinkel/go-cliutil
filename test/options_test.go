@@ -157,3 +157,30 @@ func TestCommandHelpShowsTypedDefaults(t *testing.T) {
 		}
 	}
 }
+
+// TestVerbosityZeroFlag proves --verbosity 0 gives the run a NoVerbosity
+// Writer: Printf prints nothing while Errorf and Loud still print.
+func TestVerbosityZeroFlag(t *testing.T) {
+	t.Parallel()
+	var w cliutil.Writer
+	r := cliutil.NewRegistry()
+	r.Register(func() cliutil.Command {
+		return newCmd[tagBare](cliutil.CmdArgs{Name: "bare"}, func(args cliutil.HandleArgs) error {
+			w = args.Writer
+			args.Writer.Printf("print\n")
+			args.Writer.Loud().Printf("loud\n")
+			args.Writer.Errorf("err\n")
+			return nil
+		})
+	})
+	result := cliutiltest.Run(t, cliutiltest.Args{Registry: r, CommandLine: []string{"bare", "--verbosity", "0"}})
+	if result.Err != nil {
+		t.Fatal(result.Err)
+	}
+	if w.Verbosity() != cliutil.NoVerbosity {
+		t.Errorf("Verbosity(): want 0, got %d", w.Verbosity())
+	}
+	if result.Stdout != "loud\n" || result.Stderr != "err\n" {
+		t.Errorf("stdout=%q stderr=%q", result.Stdout, result.Stderr)
+	}
+}

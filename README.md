@@ -941,6 +941,11 @@ type Writer interface {
 	V3() Writer            // Verbosity level 3
 	Writer() io.Writer     // Underlying stdout
 	ErrWriter() io.Writer  // Underlying stderr
+
+	Quiet() bool                      // Whether Printf is silenced
+	Verbosity() Verbosity             // The level Printf is filtered by
+	WithQuiet(quiet bool) Writer      // A Writer over the same streams, quiet changed
+	WithVerbosity(v Verbosity) Writer // A Writer over the same streams, verbosity changed
 }
 ```
 
@@ -949,7 +954,9 @@ type Writer interface {
 - `MediumVerbosity (2)` - Detailed output
 - `HighVerbosity (3)` - Debug output
 
-`--verbosity` also accepts `0` (`NoVerbosity`), which the run's `Writer` treats like `1`.
+`--verbosity` also accepts `0` (`NoVerbosity`), where `Printf` prints nothing while `Errorf` and `Loud()` still print.
+
+A `Writer`'s settings never change in place: `WithQuiet` and `WithVerbosity` return a new `Writer` over the same streams and leave the receiver as it was. A quiet `Writer`'s `V2()` and `V3()` are quiet too, and a `Loud()` Writer prints whatever its quiet setting.
 
 **Example:**
 ```go
